@@ -1,0 +1,26 @@
+# Block direct CDN access to raw source, settings and local-only files.
+# The trailing ! forces Netlify to apply these even when a real file exists.
+/content/*             /index.html  404!
+/scripts/*             /index.html  404!
+/README.md             /index.html  404!
+/COMPLETION_REPORT.md  /index.html  404!
+/netlify.toml          /index.html  404!
+/serve.ps1             /index.html  404!
+/admin/config.local.yml /index.html 404!
+/.vscode/*             /index.html  404!
+/.git/*                /index.html  404!
+/database/*            /index.html  404!
+/docs/*                /index.html  404!
+/tmp/*                 /index.html  404!
+/vendor/*              /index.html  404!
+/netlify/functions/*   /index.html  404!
+/.data/*               /index.html  404!
+/.data.bak-*/*         /index.html  404!
+/.env                  /index.html  404!
+/.env.*                /index.html  404!
+/dev-server.mjs        /index.html  404!
+/package.json          /index.html  404!
+/package-lock.json     /index.html  404!
+/.gitignore            /index.html  404!
+/server.log            /index.html  404!
+/server-error.log      /index.html  404!

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Private control room for Md. Shahajaman Talukder." />
+  <title>ST. Control — Private Admin Console</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20261130t" />
+  <script src="rich-editor.js?v=20261130t" defer></script>
+  <script src="app.js?v=20261130t" defer></script>
+</head>
+<body>
+  <!-- Inline icon sprite: no external icon library is loaded. -->
+  <svg class="svg-sprite" aria-hidden="true" hidden>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h3M11 12h9M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M4 20l4.5-1 10-10a2.12 2.12 0 0 0-3-3l-10 10L4 20Z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 2.8 8.2 7 10 4.2-1.8 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7"/><path d="M20 5v6h-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  </svg>
+
+  <!-- Hidden until the session check finishes. -->
+  <div class="boot-screen" id="boot" role="status" aria-live="polite">
+    <div class="boot-inner">
+      <div class="boot-mark">ST<span>.</span></div>
+      <p class="boot-label">VERIFYING SECURE SESSION</p>
+      <div class="boot-line"><span></span></div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript-message">This control room needs JavaScript. Please enable it to sign in and manage the site.</div>
+  </noscript>
+
+  <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="modal" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">!</div>
+      <h3 id="confirmTitle">Please confirm</h3>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirmCancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LOGIN ================= -->
+  <main class="login-screen" id="loginScreen" hidden>
+    <div class="login-orbit" aria-hidden="true"></div>
+    <form class="login-card" id="loginForm" novalidate>
+      <div class="login-monogram">ST<span>.</span></div>
+      <p class="login-kicker">PRIVATE ACCESS</p>
+      <h1 class="login-title">Control Room</h1>
+      <p class="login-subtitle">Sign in to manage content, media, backups and access.</p>
+
+      <div class="field">
+        <label for="loginUsername">Username</label>
+        <input id="loginUsername" name="username" type="text" autocomplete="username" placeholder="Your username" required />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Your password" required />
+      </div>
+
+      <p class="inline-error" id="loginError" role="alert" hidden></p>
+
+      <button class="btn btn-gold btn-block" id="loginButton" type="submit">Enter console <span aria-hidden="true">→</span></button>
+      <p class="login-foot">Session cookie is HTTP-only · CSRF protected</p>
+    </form>
+  </main>
+
+  <!-- ================= CONSOLE ================= -->
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="sidebar-monogram">ST<span>.</span></span>
+        <div class="sidebar-brand-copy">
+          <strong>ST. CONTROL</strong>
+          <small>Private admin console</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Console sections">
+        <button type="button" data-section="dashboard" class="active"><svg class="icon"><use href="#i-grid"></use></svg><span>Dashboard</span></button>
+        <button type="button" data-section="site"><svg class="icon"><use href="#i-sliders"></use></svg><span>Settings</span></button>
+        <button type="button" data-section="blog"><svg class="icon"><use href="#i-pen"></use></svg><span>Blog</span></button>
+        <button type="button" data-section="diary"><svg class="icon"><use href="#i-lock"></use></svg><span>Diary</span></button>
+        <button type="button" data-section="contact"><svg class="icon"><use href="#i-mail"></use></svg><span>Contact</span></button>
+        <button type="button" data-section="media"><svg class="icon"><use href="#i-image"></use></svg><span>Media</span></button>
+        <button type="button" data-section="backups"><svg class="icon"><use href="#i-database"></use></svg><span>Backups</span></button>
+        <button type="button" data-section="security"><svg class="icon"><use href="#i-shield"></use></svg><span>Security</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a href="/admin/" class="legacy-link"><svg class="icon"><use href="#i-external"></use></svg><span>Legacy content editor</span></a>
+        <p>Encrypted diary · Netlify ready</p>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <p>CONTROL ROOM</p>
+          <h1 id="sectionTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="session-pill"><span class="status-dot"></span><span id="sessionUser">—</span></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="logoutButton"><svg class="icon"><use href="#i-logout"></use></svg><span>Log out</span></button>
+        </div>
+      </header>
+
+      <div class="global-error" id="globalError" role="alert" hidden></div>
+
+      <main class="content">
+        <!-- DASHBOARD -->
+        <section class="panel" data-panel="dashboard">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">OVERVIEW</p>
+              <h2>Welcome back, <span id="dashUsername">admin</span>.</h2>
+              <p class="panel-note">Everything important, in one quiet place.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshDashboard"><svg class="icon"><use href="#i-refresh"></use></svg><span>Refresh</span></button>
+          </div>
+
+          <div class="stat-grid" id="dashboardStats"></div>
+
+          <div class="dashboard-grid">
+            <article class="glass-card">
+              <div class="card-head">
+                <div><p class="kicker">LAST 7 DAYS</p><h3>Visitor pulse</h3></div>
+                <span class="badge">Live from API</span>
+              </div>
+              <div class="bar-chart" id="visitorChart"></div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-head">
+                <div><p class="kicker">SHORTCUTS</p><h3>Quick actions</h3></div>
+              </div>
+              <div class="quick-grid">
+                <button type="button" class="quick-action" data-section="blog"><span class="quick-icon"><svg class="icon"><use href="#i-pen"></use></svg></span><span><strong>Write</strong><small>New blog post</small></span></button>
+                <button type="button" class="quick-action" data-section="diary"><span class="quick-icon"><svg class="icon"><use href="#i-lock"></use></svg></span><span><strong>Reflect</strong><small>Private entry</small></span></button>
+                <button type="button" class="quick-action" data-section="media"><span class="quick-icon"><svg class="icon"><use href="#i-upload"></use></svg></span><span><strong>Upload</strong><small>Images &amp; audio</small></span></button>
+                <button type="button" class="quick-action" data-section="backups"><span class="quick-icon"><svg class="icon"><use href="#i-database"></use></svg></span><span><strong>Protect</strong><small>Create backup</small></span></button>
+                <button type="button" class="quick-action" data-section="contact"><span class="quick-icon"><svg class="icon"><use href="#i-mail"></use></svg></span><span><strong>Reply</strong><small>Contact inbox</small></span></button>
+                <button type="button" class="quick-action" data-section="site"><span class="quick-icon"><svg class="icon"><use href="#i-sliders"></use></svg></span><span><strong>Tune</strong><small>Site settings</small></span></button>
+              </div>
+            </article>
+          </div>
+
+          <article class="glass-card">
+            <div class="card-head">
+              <div><p class="kicker">TIMELINE</p><h3>Latest activity</h3></div>
+              <button type="button" class="icon-btn" id="refreshActivity" title="Refresh activity" aria-label="Refresh activity"><svg class="icon"><use href="#i-refresh"></use></svg></button>
+            </div>
+            <div class="activity-list" id="activityList"></div>
+          </article>
+        </section>
+
+        <!-- SITE SETTINGS -->
+        <section class="panel" data-panel="site" hidden>
+          <div class="panel-head">
+            <div>
+              <p class="kicker">IDENTITY &amp; META</p>
+              <h2>Site settings</h2>
+              <p class="panel-note">Uploaded media can be chosen from the library or uploaded inline. The private diary password is managed in the Diary section.</p>
+            </div>
+            <button type="submit" form="settingsForm" class="btn btn-gold" id="saveSettings" disabled><svg class="icon"><use href="#i-check"></use></svg><span>Save settings</span></button>
+          </div>
+          <div class="inline-status" id="settingsStatus" hidden></div>
+          <form class="settings-form" id="settingsForm" novalidate></form>
+        </section>
+
+        <!-- BLOG -->
+        <section class="panel" data-panel="blog" hidden>
+          <div id="blogListView">
+            <div class="panel-head">
+              <div>
+                <p class="kicker">PUBLIC WRITING</p>
+                <h2>Blog posts</h2>
+                <p class="panel-note">Draft quietly. Publish when it feels right.</p>
+              </div>
+              <div class="head-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="refreshBlog"><svg class="icon"><use href="#i-refresh"></use></svg><span>Refresh</span></button>
+                <button type="button" class="btn btn-gold btn-sm" id="newBlog"><svg class="icon"><use href="#i-plus"></use></svg><span>New post</span></button>
+              </div>
+            </div>
+            <div class="item-grid" id="blogList"></div>
+          </div>
+
+          <div id="blogEditorView" hidden>
+            <div class="panel-head">
+              <div>
+                <p class="kicker">EDITOR</p>
+                <h2 id="blogEditorTitle">New post</h2>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="backBlog">← Back to posts</button>
+            </div>
+            <div class="inline-error" id="blogEditorError" hidden></div>
+            <form class="editor-form" id="blogForm" novalidate>
+              <input type="hidden" id="blogId" />
+              <div class="editor-layout">
+                <div class="glass-card form-stack">
+                  <div class="form-grid">
+                    <div class="field"><label for="blogTitle">Title</label><input id="blogTitle" type="text" placeholder="A considered title" /></div>
+                    <div class="field"><label for="blogSlug">Slug</label><input id="blogSlug" type="text" placeholder="auto-from-title" /></div>
+                    <div class="field full"><label for="blogExcerpt">Excerpt</label><textarea id="blogExcerpt" rows="3" placeholder="Short summary"></textarea></div>
+                    <div class="field" id="blogCoverPicker"></div>
+                    <div class="field"><label for="blogPublishedAt">Published at</label><input id="blogPublishedAt" type="datetime-local" /></div>
+                    <div class="field"><label for="blogCategories">Categories</label><input id="blogCategories" type="text" placeholder="web, notes" /><small>Comma separated</small></div>
+                    <div class="field"><label for="blogTags">Tags</label><input id="blogTags" type="text" placeholder="javascript, design" /><small>Comma separated</small></div>
+                  </div>
+                </div>
+                <div class="glass-card form-stack">
+                  <div class="field full grow rich-editor" data-editor="blog">
+                    <label for="blogBody">Body <small>Write naturally — saved as Markdown</small></label>
+                    <div class="editor-toolbar" data-editor-toolbar role="toolbar" aria-label="Blog formatting"></div>
+                    <div class="editor-surface" data-editor-surface contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Blog body" data-placeholder="Start writing your story…"></div>
+                    <textarea id="blogBody" class="code-area editor-source" hidden aria-label="Blog Markdown source" placeholder="# Start writing…"></textarea>
+                  </div>
+                  <div class="editor-actions">
+                    <button type="button" class="btn btn-outline" id="blogSaveDraft">Save draft</button>
+                    <button type="button" class="btn btn-gold" id="blogPublish"><svg class="icon"><use href="#i-check"></use></svg><span>Publish</span></button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- DIARY -->
+        <section class="panel" data-panel="diary" hidden>
+          <div class="tabs" role="tablist" aria-label="Diary sections">
+            <button type="button" class="tab active" id="tab-diary-posts" data-diary-tab="posts" role="tab" aria-controls="diaryViewPosts" aria-selected="true">Personal posts</button>
+            <button type="button" class="tab" id="tab-diary-requests" data-diary-tab="requests" role="tab" aria-controls="diaryViewRequests" aria-selected="false">Access requests <span class="tab-count" id="requestCount">0</span></button>
+            <button type="button" class="tab" id="tab-diary-visitors" data-diary-tab="visitors" role="tab" aria-controls="diaryViewVisitors" aria-selected="false">Visitors</button>
+          </div>
+
+          <div data-diary-view="posts" id="diaryViewPosts" role="tabpanel" aria-labelledby="tab-diary-posts">
+            <section class="glass-card settings-section diary-password-card" id="diaryPasswordCard">
+              <p class="kicker">SHARED DIARY PASSWORD</p>
+              <h3>One password opens every private post</h3>
+              <p class="section-note">Write entries without a password. When you are ready, set one password here and give it only to the person you allow to read. Entries stay invisible to visitors until a diary password exists.</p>
+              <div class="form-grid">
+                <div class="field"><label for="diaryPanelPassword">Diary password</label><input id="diaryPanelPassword" type="password" autocomplete="new-password" placeholder="Leave blank to keep current" /><small id="diaryPanelNote">No password set yet.</small></div>
+                <div class="field"><label for="diaryPanelSavedPassword">View saved password <small>Only you can reveal it here. It is stored encrypted in the database.</small></label><div class="password-view-row"><input id="diaryPanelSavedPassword" type="password" readonly placeholder="No password saved yet" /><button type="button" class="btn btn-outline btn-sm" id="viewDiaryPanelPassword">Show</button></div></div>
+                <div class="field"><label for="diaryPanelExpiresAt">Password valid until (year / month / day / time)</label><input id="diaryPanelExpiresAt" type="datetime-local" /><small>Leave blank to use the duration below. After this moment the password stops working.</small></div>
+                <div class="field"><label for="diaryPanelTtl">Or keep it valid for (minutes)</label><input id="diaryPanelTtl" type="number" min="0" max="525600" step="1" value="0" /><small>0 = never expires. The date above wins when both are set.</small></div>
+                <div class="field checkbox-field"><label class="check-line"><input id="diaryPanelClear" type="checkbox" /><span>Remove diary password (keep the timer message)</span></label></div>
+                <div class="field checkbox-field"><label class="check-line"><input id="diaryPanelClearExpiry" type="checkbox" /><span>Remove the password timer (keep the password)</span></label></div>
+                <div class="field full"><label for="diaryPanelTimerNote">Message for this timer <small>Optional. Write it now; visitors see it when the date above arrives and it floats up into view. It stays saved even if you remove the password or the date.</small></label><textarea id="diaryPanelTimerNote" rows="3" placeholder="Write something for when the timer ends…"></textarea><small id="diaryPanelTimerNoteStatus">No timer message saved yet.</small></div>
+                <div class="field checkbox-field"><label class="check-line"><input id="diaryPanelClearTimerNote" type="checkbox" /><span>Remove the saved timer message</span></label></div>
+              </div>
+              <div class="inline-status" id="diaryPanelStatus" hidden></div>
+              <button type="button" class="btn btn-outline" id="saveDiaryPanelPassword">Save diary password</button>
+            </section>
+
+            <section class="glass-card settings-section timed-reveal-card" id="timedRevealAdminCard">
+              <p class="kicker">TIMED PUBLIC NOTE</p>
+              <h3>Write now, reveal to everyone later</h3>
+              <p class="section-note">Your words stay hidden until the date and time below. Then they unlock permanently, float into view for every visitor, and every published private diary post becomes public. Remove this note to put the diary back behind its password.</p>
+              <div class="form-grid">
+                <div class="field"><label for="timedRevealTitle">Title</label><input id="timedRevealTitle" type="text" placeholder="A letter for later" /></div>
+                <div class="field"><label for="timedRevealAt">Reveal at (year / month / day / time)</label><input id="timedRevealAt" type="datetime-local" /><small id="timedRevealNote">No timed note yet.</small></div>
+                <div class="field full"><label for="timedRevealBody">Text</label><textarea id="timedRevealBody" rows="6" placeholder="Write what everyone should read after the timer ends…"></textarea></div>
+                <div class="field checkbox-field"><label class="check-line"><input id="timedRevealClear" type="checkbox" /><span>Remove this timed note</span></label></div>
+              </div>
+              <div class="inline-status" id="timedRevealStatus" hidden></div>
+              <button type="button" class="btn btn-gold" id="saveTimedReveal">Save timed note</button>
+            </section>
+
+            <div id="diaryListView">
+              <div class="panel-head">
+                <div>
+                  <p class="kicker">PRIVATE ARCHIVE</p>
+                  <h2>Personal posts</h2>
+                  <p class="panel-note">Write freely — the password is set once in the card above, not on each post.</p>
+                </div>
+                <div class="head-actions">
+                  <button type="button" class="btn btn-outline btn-sm" id="refreshDiary"><svg class="icon"><use href="#i-refresh"></use></svg><span>Refresh</span></button>
+                  <button type="button" class="btn btn-gold btn-sm" id="newDiary"><svg class="icon"><use href="#i-plus"></use></svg><span>New entry</span></button>
+                </div>
+              </div>
+              <div class="item-grid" id="diaryList"></div>
+            </div>
+
+            <div id="diaryEditorView" hidden>
+              <div class="panel-head">
+                <div>
+                  <p class="kicker">PRIVATE EDITOR</p>
+                  <h2 id="diaryEditorTitle">New entry</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="backDiary">← Back to entries</button>
+              </div>
+              <div class="inline-error" id="diaryEditorError" hidden></div>
+              <form class="editor-form" id="diaryForm" novalidate>
+                <input type="hidden" id="diaryId" />
+                <div class="editor-layout">
+                  <div class="glass-card form-stack">
+                    <div class="form-grid">
+                      <div class="field"><label for="diaryTitle">Title</label><input id="diaryTitle" type="text" placeholder="A private thought" /></div>
+                      <div class="field"><label for="diarySlug">Slug</label><input id="diarySlug" type="text" placeholder="auto-from-title" /></div>
+                      <div class="field full"><label for="diaryExcerpt">Excerpt</label><textarea id="diaryExcerpt" rows="3" placeholder="A short private summary"></textarea></div>
+                      <div class="field" id="diaryCoverPicker"></div>
+                      <div class="field"><label for="diaryPublishedAt">Published at</label><input id="diaryPublishedAt" type="datetime-local" /></div>
+                      <div class="field"><label for="diaryAccessMode">Access mode</label>
+                        <select id="diaryAccessMode">
+                          <option value="password">Password</option>
+                          <option value="approval">Approval</option>
+                          <option value="both">Password + approval</option>
+                          <option value="disabled">Disabled (hidden from site)</option>
+                        </select>
+                      </div>
+                      <div class="field full"><small class="field-note">No password is needed here. The shared diary password in the card above opens every published entry.</small></div>
+                    </div>
+                  </div>
+                  <div class="glass-card form-stack">
+                    <div class="field full grow rich-editor" data-editor="diary">
+                      <label for="diaryBody">Body <small>Write naturally · saved as Markdown</small></label>
+                      <div class="editor-toolbar" data-editor-toolbar role="toolbar" aria-label="Diary formatting"></div>
+                      <div class="editor-surface" data-editor-surface contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Diary body" data-placeholder="Write your private note…"></div>
+                      <textarea id="diaryBody" class="code-area editor-source" hidden aria-label="Diary Markdown source" placeholder="# Private note…"></textarea>
+                    </div>
+                    <div class="editor-actions">
+                      <button type="button" class="btn btn-outline" id="diarySaveDraft">Save draft</button>
+                      <button type="button" class="btn btn-gold" id="diaryPublish"><svg class="icon"><use href="#i-check"></use></svg><span>Publish entry</span></button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div data-diary-view="requests" id="diaryViewRequests" role="tabpanel" aria-labelledby="tab-diary-requests" hidden>
+            <div class="panel-head">
+              <div><p class="kicker">ACCESS CONTROL</p><h2>Reading requests</h2><p class="panel-note">Approve, reject or revoke access to private entries.</p></div>
+              <button type="button" class="btn btn-outline btn-sm" id="refreshRequests"><svg class="icon"><use href="#i-refresh"></use></svg><span>Refresh</span></button>
+            </div>
+            <div class="table-wrap glass-card"><table><thead><tr><th>Person</th><th>Entry</th><th>Message</th><th>Status</th><th>Received</th><th>Actions</th></tr></thead><tbody id="requestList"></tbody></table></div>
+          </div>
+
+          <div data-diary-view="visitors" id="diaryViewVisitors" role="tabpanel" aria-labelledby="tab-diary-visitors" hidden>
+            <div class="panel-head">
+              <div><p class="kicker">TRUSTED READERS</p><h2>Approved visitors</h2><p class="panel-note">Revoke access instantly when needed.</p></div>
+              <button type="button" class="btn btn-outline btn-sm" id="refreshVisitors"><svg class="icon"><use href="#i-refresh"></use></svg><span>Refresh</span></button>
+            </div>
+            <div class="table-wrap glass-card"><table><thead><tr><th>Email</th><th>Entry</th><th>Granted</th><th>Revoked</th><th>Action</th></tr></thead><tbody id="visitorList"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="panel" data-panel="contact" hidden>
+          <div class="panel-head">
+            <div><p class="kicker">INBOX</p><h2>Contact messages</h2><p class="panel-note">Change status or remove a message permanently.</p></div>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshContact"><svg class="icon"><use href="#i-refresh"></use></svg><span>Refresh</span></button>
+          </div>
+          <div class="table-wrap glass-card"><table><thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Status</th><th>Received</th><th>Action</th></tr></thead><tbody id="contactList"></tbody></table></div>
+        </section>
+
+        <!-- MEDIA -->
+        <section class="panel" data-panel="media" hidden>
+          <div class="panel-head">
+            <div><p class="kicker">ASSET LIBRARY</p><h2>Media</h2><p class="panel-note">Images, audio and videos up to 240 MB, uploaded in safe chunks.</p></div>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshMedia"><svg class="icon"><use href="#i-refresh"></use></svg><span>Refresh library</span></button>
+          </div>
+          <div class="media-upload-grid">
+            <article class="glass-card">
+              <div class="card-head"><div><p class="kicker">NEW UPLOAD</p><h3>Add to library</h3></div></div>
+              <div class="field">
+                <label for="mediaFileInput">Choose one or more files</label>
+                <input id="mediaFileInput" type="file" multiple accept="image/*,audio/*,video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.m4v,.webm,.ogv,.mov" />
+              </div>
+              <div class="field"><label for="mediaUploadTitle">Post title (shown below Personal Diary)</label><input id="mediaUploadTitle" type="text" placeholder="My new video" /></div>
+              <label class="check-line"><input id="mediaPublic" type="checkbox" checked /><span>Public URL (usable across the site)</span></label>
+              <label class="check-line"><input id="mediaPublish" type="checkbox" checked /><span>Publish image/video below Personal Diary</span></label>
+              <button type="button" class="btn btn-gold btn-block" id="uploadMedia"><svg class="icon"><use href="#i-upload"></use></svg><span>Upload files</span></button>
+              <div class="progress" id="uploadProgress" hidden><span id="uploadBar"></span></div>
+              <p class="upload-note" id="uploadNote">Images, audio and video get inline previews. Maximum file size: 240 MB.</p>
+              <div class="media-link-form">
+                <p class="kicker">OR ADD A LINK</p>
+                <div class="field"><label for="mediaLinkInput">Media / project URL</label><input id="mediaLinkInput" type="text" placeholder="https://… or a site-relative path" /></div>
+                <div class="field"><label for="mediaLinkLabel">Name / post title (optional)</label><input id="mediaLinkLabel" type="text" placeholder="My project video" /></div>
+                <label class="check-line"><input id="mediaLinkPublish" type="checkbox" /><span>Publish image/video link below Personal Diary</span></label>
+                <button type="button" class="btn btn-outline btn-block" id="mediaLinkAdd">Add link to library</button>
+                <p class="upload-note">Direct image, audio and video URLs get previews. Other links can be inserted into posts from the editor.</p>
+              </div>
+            </article>
+            <article class="glass-card library-summary">
+              <div class="card-head"><div><p class="kicker">LIBRARY</p><h3>Stored assets</h3></div><span class="badge" id="mediaCount">0 files</span></div>
+              <p class="panel-note">Use <strong>Copy URL</strong> in settings, blog posts and diary entries. Delete removes the stored file through the API.</p>
+            </article>
+          </div>
+          <div class="media-grid" id="mediaList"></div>
+          <div class="media-post-grid">
+            <article class="glass-card">
+              <div class="card-head"><div><p class="kicker">PUBLISH FROM LIBRARY</p><h3>Media post</h3></div></div>
+              <p class="panel-note">Choose an image or video, give it your own title, and it appears in the scrolling strip below Personal Diary.</p>
+              <div class="field"><label for="mediaPostAsset">Library item</label><select id="mediaPostAsset"></select></div>
+              <div class="field"><label for="mediaPostTitleInput">Title</label><input id="mediaPostTitleInput" type="text" placeholder="My favourite moment" /></div>
+              <button type="button" class="btn btn-gold btn-block" id="mediaPostPublish">Publish media post</button>
+            </article>
+            <article class="glass-card">
+              <div class="card-head"><div><p class="kicker">PUBLISHED</p><h3>Media posts</h3></div><span class="badge" id="mediaPostCount">0 posts</span></div>
+              <div class="media-post-list" id="mediaPostList"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- BACKUPS -->
+        <section class="panel" data-panel="backups" hidden>
+          <div class="panel-head">
+            <div><p class="kicker">SAFETY VAULT</p><h2>Backups</h2><p class="panel-note">Create, verify, download and restore full website snapshots.</p></div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="refreshBackups"><svg class="icon"><use href="#i-refresh"></use></svg><span>Refresh</span></button>
+              <button type="button" class="btn btn-gold" id="createBackup"><svg class="icon"><use href="#i-database"></use></svg><span>CREATE FULL WEBSITE BACKUP</span></button>
+            </div>
+          </div>
+          <div class="table-wrap glass-card"><table><thead><tr><th>Snapshot</th><th>Version</th><th>Size</th><th>Created</th><th>Verified</th><th>Actions</th></tr></thead><tbody id="backupList"></tbody></table></div>
+
+          <div class="restore-grid">
+            <article class="glass-card">
+              <div class="card-head"><div><p class="kicker">RESTORE</p><h3>From an uploaded backup</h3></div></div>
+              <div class="field"><label for="restoreFile">Backup archive</label><input id="restoreFile" type="file" accept=".zip,.json,application/zip,application/json" /></div>
+              <button type="button" class="btn btn-outline btn-block" id="previewRestore"><svg class="icon"><use href="#i-eye"></use></svg><span>Preview backup</span></button>
+              <p class="upload-note">A safety backup is created by the server before any restore runs.</p>
+            </article>
+            <article class="glass-card" id="restorePanel">
+              <div class="card-head"><div><p class="kicker">CONFIRMATION</p><h3>Restore preview</h3></div></div>
+              <div id="restorePreview" class="restore-preview"><p class="empty-note">Preview a snapshot or uploaded archive first.</p></div>
+              <button type="button" class="btn btn-danger btn-block" id="restoreConfirm" disabled>Confirm restore</button>
+            </article>
+          </div>
+        </section>
+
+        <!-- SECURITY -->
+        <section class="panel" data-panel="security" hidden>
+          <div class="panel-head">
+            <div><p class="kicker">ACCESS</p><h2>Security</h2><p class="panel-note">Update the login that protects this console.</p></div>
+          </div>
+          <div class="security-grid">
+            <article class="glass-card">
+              <div class="card-head"><div><p class="kicker">CREDENTIALS</p><h3>Change username / password</h3></div></div>
+              <form id="securityForm" novalidate>
+                <div class="form-grid">
+                  <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" /></div>
+                  <div class="field"><label for="newUsername">New username</label><input id="newUsername" type="text" autocomplete="username" /></div>
+                  <div class="field full"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" /></div>
+                </div>
+                <div class="inline-status" id="securityStatus" hidden></div>
+                <button type="submit" class="btn btn-gold" id="changeCredentials">Update credentials</button>
+              </form>
+            </article>
+            <article class="glass-card">
+              <div class="card-head"><div><p class="kicker">SESSION</p><h3>End this session</h3></div></div>
+              <p class="panel-note">Logging out invalidates the browser session cookie for this console.</p>
+              <button type="button" class="btn btn-outline btn-block" id="securityLogout"><svg class="icon"><use href="#i-logout"></use></svg><span>Log out</span></button>
+              <div class="security-notes">
+                <p><span class="note-dot"></span>Cookies are HTTP-only and sent automatically.</p>
+                <p><span class="note-dot"></span>Every write requires a CSRF token.</p>
+                <p><span class="note-dot"></span>Diary bodies stay encrypted at build time.</p>
+              </div>
+              <a href="/admin/" class="legacy-link"><svg class="icon"><use href="#i-external"></use></svg><span>Legacy content editor</span></a>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">ST. CONTROL <span>·</span> Private by design</footer>
+    </div>
+  </div>
+
+  <!-- Shared insert dialog for the rich text editors. -->
+  <div class="modal" id="insertModal" hidden role="dialog" aria-modal="true" aria-labelledby="insertTitle">
+    <div class="modal-card insert-card">
+      <h3 id="insertTitle">Insert image</h3>
+      <p id="insertNote">Choose an uploaded image or paste a link.</p>
+      <div id="insertLibraryWrap">
+        <p class="insert-subhead">FROM YOUR LIBRARY</p>
+        <div class="insert-library" id="insertLibrary"></div>
+      </div>
+      <div class="insert-fields">
+        <label for="insertUrl" id="insertUrlLabel">Image URL</label>
+        <input id="insertUrl" type="text" placeholder="https://… or /.netlify/functions/api?route=media/serve&path=…" />
+        <label for="insertText" id="insertTextLabel">Alt text (optional)</label>
+        <input id="insertText" type="text" placeholder="Describe the image" />
+      </div>
+      <div class="inline-error" id="insertError" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="insertCancel">Cancel</button>
+        <button type="button" class="btn btn-gold" id="insertApply">Insert</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

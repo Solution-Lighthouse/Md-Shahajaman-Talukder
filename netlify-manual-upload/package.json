@@ -1,0 +1,27 @@
+{
+  "name": "shahajaman-personal-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dark-only bilingual personal site with Decap CMS and an encrypted private diary.",
+  "scripts": {
+    "start": "node server.mjs",
+    "host": "node server.mjs",
+    "setup-host": "node scripts/setup-host.mjs",
+    "build": "node scripts/build-posts.js",
+    "hash-password": "node scripts/hash-password.mjs",
+    "prepare-netlify-env": "node scripts/prepare-netlify-env.mjs",
+    "refresh-bootstrap": "node scripts/refresh-bootstrap.mjs",
+    "build-manual-upload": "node scripts/build-manual-upload.mjs",
+    "test:auth": "node scripts/auth-env-test.mjs",
+    "serve": "powershell -ExecutionPolicy Bypass -File ./serve.ps1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@netlify/blobs": "8.1.2",
+    "bcryptjs": "2.4.3",
+    "jszip": "3.10.1",
+    "pg": "8.13.1"
+  }
+}

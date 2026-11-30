@@ -1,0 +1,114 @@
+# =============================================================
+# Decap CMS configuration
+# Auth: Netlify Identity -> Git Gateway -> GitHub repository
+# No password or token is stored here.
+# site_url / display_url are rewritten from Netlify's URL env var at build time.
+# Production login: Netlify Identity (invite-only) -> Git Gateway.
+# Local preview login: HTTP Basic Auth handled by serve.ps1.
+# =============================================================
+
+backend:
+  name: git-gateway
+  branch: main
+
+site_url: https://your-site-name.netlify.app
+display_url: https://your-site-name.netlify.app
+
+media_folder: "assets/uploads"
+public_folder: "/assets/uploads"
+
+logo_url: "https://www.netlify.com/img/global/badges/netlify-color-accent.svg"
+
+collections:
+  # ---------------------------------------------------------
+  # SITE SETTINGS — profile photo, music and social links live here.
+  # Saving this file rebuilds assets/site.json on Netlify.
+  # ---------------------------------------------------------
+  - name: "settings"
+    label: "Site Settings"
+    files:
+      - name: "site"
+        label: "Site Settings"
+        file: "content/settings/site.yml"
+        fields:
+          - { label: "Display Name", name: "name", widget: "string" }
+          - { label: "Tagline", name: "tagline", widget: "string" }
+          - { label: "Profession", name: "profession", widget: "string" }
+          - { label: "Education", name: "education", widget: "string" }
+          - { label: "Address", name: "address", widget: "string" }
+          - { label: "Email", name: "email", widget: "string" }
+          - { label: "Phone", name: "phone", widget: "string" }
+          - { label: "Browser title (SEO)", name: "siteTitle", widget: "string", required: false }
+          - { label: "Meta description (SEO)", name: "description", widget: "text", required: false }
+          - { label: "Meta keywords (SEO)", name: "keywords", widget: "string", required: false }
+          - { label: "Footer note", name: "footerText", widget: "text", required: false }
+          - { label: "Loader — main line", name: "loaderName", widget: "string", required: false }
+          - { label: "Loader — welcome line", name: "loaderWelcome", widget: "string", required: false }
+          - { label: "Loader — progress line", name: "loaderLoading", widget: "string", required: false }
+          - { label: "Information card title", name: "infoTitle", widget: "string", required: false }
+          - { label: "Information label — Name", name: "infoLabelName", widget: "string", required: false }
+          - { label: "Information label — Profession", name: "infoLabelProfession", widget: "string", required: false }
+          - { label: "Information label — Education", name: "infoLabelEducation", widget: "string", required: false }
+          - { label: "Information label — Address", name: "infoLabelAddress", widget: "string", required: false }
+          - { label: "Information label — Email", name: "infoLabelEmail", widget: "string", required: false }
+          - { label: "Information label — Phone", name: "infoLabelPhone", widget: "string", required: false }
+          - { label: "About text", name: "aboutBio", widget: "text", required: false }
+          - { label: "Skills title", name: "skillsTitle", widget: "string", required: false }
+          - label: "Skills"
+            name: "skills"
+            widget: "list"
+            required: false
+            fields:
+              - { label: "Name", name: "label", widget: "string" }
+              - { label: "Level (0–100)", name: "level", widget: "number", min: 0, max: 100, default: 80 }
+          - { label: "Extra information rows (JSON array)", name: "infoRows", widget: "text", required: false }
+          - { label: "Profile Photo (circular portrait)", name: "profileImage", widget: "image", required: false }
+          - { label: "Brand Logo (optional — replaces ST. in nav and loading screen)", name: "brandLogo", widget: "image", required: false }
+          - { label: "Favicon (optional)", name: "favicon", widget: "image", required: false }
+          - { label: "Background Music (.mp3) — upload your song here", name: "music", widget: "file", required: false }
+          - { label: "Play Music Automatically (turn on after uploading a song)", name: "musicEnabled", widget: "boolean", default: false, required: false }
+          - { label: "Music Volume (0–100)", name: "musicVolume", widget: "number", min: 0, max: 100, default: 55, required: false }
+          - { label: "Facebook URL", name: "facebook", widget: "string", required: false }
+          - { label: "Twitter / X URL", name: "twitter", widget: "string", required: false }
+          - { label: "Pinterest URL", name: "pinterest", widget: "string", required: false }
+          - { label: "LinkedIn URL", name: "linkedin", widget: "string", required: false }
+          - { label: "Instagram URL", name: "instagram", widget: "string", required: false }
+          - { label: "WhatsApp URL", name: "whatsapp", widget: "string", required: false }
+          - { label: "TikTok URL", name: "tiktok", widget: "string", required: false }
+
+  # ---------------------------------------------------------
+  # PUBLIC BLOG
+  # ---------------------------------------------------------
+  - name: "blog"
+    label: "Public Blog"
+    folder: "content/blog"
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    summary: "{{title}} — {{date}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", picker_utc: true }
+      - { label: "Short excerpt", name: "excerpt", widget: "text", required: false }
+      - { label: "Cover image", name: "image", widget: "image", required: false }
+      - { label: "Body", name: "body", widget: "markdown" }
+
+  # ---------------------------------------------------------
+  # PERSONAL DIARY — only the 'admin' role sees/edits this.
+  # Real gate: invite-only Identity + Git Gateway JWT check.
+  # ---------------------------------------------------------
+  - name: "personal"
+    label: "Personal Diary (private)"
+    folder: "content/personal"
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    summary: "{{title}} — {{date}}"
+    roles:
+      - admin
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", picker_utc: true }
+      - { label: "Short excerpt", name: "excerpt", widget: "text", required: false }
+      - { label: "Cover image", name: "image", widget: "image", required: false }
+      - { label: "Body", name: "body", widget: "markdown" }

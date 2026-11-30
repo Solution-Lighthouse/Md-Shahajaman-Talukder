@@ -1,0 +1,63 @@
+# Netlify build and site configuration
+
+[build]
+  # Generates posts.json, site.json and encrypted private.json at deploy time.
+  # Public posts are plain; private posts are AES-256-GCM encrypted with the
+  # DIARY_PASSWORD value configured in Netlify environment variables.
+  command = "node scripts/build-posts.js"
+  publish = "."
+
+[build.environment]
+  # Build-time only. Never put ADMIN_USERNAME / ADMIN_PASSWORD_HASH / secrets here:
+  # Functions read them from Netlify UI/CLI environment variables at runtime.
+  NODE_VERSION = "20"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# ---- Security headers (no secrets involved) ----
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://unpkg.com https://identity.netlify.com https://www.youtube.com https://www.youtube-nocookie.com; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://identity.netlify.com; connect-src 'self' https://identity.netlify.com https://www.youtube.com https://www.youtube-nocookie.com https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+
+# Private admin console — never indexed, never cached.
+[[headers]]
+  for = "/control/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+# ---- Cache the generated public files briefly ----
+[[headers]]
+  for = "/assets/posts.json"
+  [headers.values]
+    Cache-Control = "public, max-age=60"
+
+[[headers]]
+  for = "/assets/site.json"
+  [headers.values]
+    Cache-Control = "public, max-age=60"
+
+# Ciphertext must never be cached: changing the diary password re-encrypts it.
+[[headers]]
+  for = "/assets/private.json"
+  [headers.values]
+    Cache-Control = "no-store"
+
+# Static app shell: cache briefly on CDN, revalidate on each deploy.
+[[headers]]
+  for = "/style.css"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+[[headers]]
+  for = "/script.js"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"

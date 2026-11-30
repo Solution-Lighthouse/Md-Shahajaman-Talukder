@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "notes-on-deployment",
+    "title": "Notes on Deployment",
+    "date": "2026-02-04",
+    "excerpt": "What happens between git push and a live Netlify site.",
+    "image": "",
+    "body": "## The short version\n\n1. I push Markdown to GitHub.\n2. Netlify sees the push and runs `node scripts/build-posts.js`.\n3. The script turns public Markdown into `assets/posts.json`, settings into `assets/site.json`, and the diary into encrypted `assets/private.json`.\n4. Netlify publishes the folder and the CDN updates.\n\n## The interesting part\n\nPrivate Markdown is encrypted with AES-256-GCM before it ever reaches the CDN. The key comes from a password that lives in a Netlify environment variable, never in `script.js`. The Personal section asks for that password and decrypts locally in the browser.\n\nEditing still happens in Decap CMS behind Netlify Identity + Git Gateway. No secret is hardcoded in the frontend.\n"
+  },
+  {
+    "slug": "hello-world",
+    "title": "Hello, World",
+    "date": "2026-01-15",
+    "excerpt": "A first note about why this site exists and how it is put together.",
+    "image": "",
+    "body": "# Hello, World\n\nThis is the first public post on this site. It lives in `content/blog/hello-world.md` and is published from `/admin`.\n\n## Why build this?\n\nI wanted one place for notes that are okay to share, and a separate place for things that are not. Frontend code never sees a password — the diary is encrypted at build time, and editing goes through Netlify Identity + Git Gateway.\n\n- Public posts are generated into `assets/posts.json` at build time.\n- Private posts are encrypted into `assets/private.json` and unlock with a password.\n- Language preference stays in the browser's localStorage; music and profile settings come from `/admin`.\n\n> Write things down. Future you will be glad you did.\n\nEdit this post in **Decap CMS** at `/admin`.\n"
+  }
+]
